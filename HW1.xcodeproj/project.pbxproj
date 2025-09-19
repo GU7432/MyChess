@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		43F5E55B2E7D0F0400C7F741 /* HW1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HW1.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		43F5E55B2E7D0F0400C7F741 /* MyChess.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyChess.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -40,7 +40,7 @@
 		43F5E55C2E7D0F0400C7F741 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				43F5E55B2E7D0F0400C7F741 /* HW1.app */,
+				43F5E55B2E7D0F0400C7F741 /* MyChess.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		43F5E55A2E7D0F0400C7F741 /* HW1 */ = {
+		43F5E55A2E7D0F0400C7F741 /* MyChess */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 43F5E5662E7D0F0500C7F741 /* Build configuration list for PBXNativeTarget "HW1" */;
+			buildConfigurationList = 43F5E5662E7D0F0500C7F741 /* Build configuration list for PBXNativeTarget "MyChess" */;
 			buildPhases = (
 				43F5E5572E7D0F0400C7F741 /* Sources */,
 				43F5E5582E7D0F0400C7F741 /* Frameworks */,
@@ -63,11 +63,11 @@
 			fileSystemSynchronizedGroups = (
 				43F5E55D2E7D0F0400C7F741 /* HW1 */,
 			);
-			name = HW1;
+			name = MyChess;
 			packageProductDependencies = (
 			);
 			productName = HW1;
-			productReference = 43F5E55B2E7D0F0400C7F741 /* HW1.app */;
+			productReference = 43F5E55B2E7D0F0400C7F741 /* MyChess.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -99,7 +99,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				43F5E55A2E7D0F0400C7F741 /* HW1 */,
+				43F5E55A2E7D0F0400C7F741 /* MyChess */,
 			);
 		};
 /* End PBXProject section */
@@ -255,6 +255,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MyChess;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -286,6 +288,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MyChess;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -320,7 +324,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		43F5E5662E7D0F0500C7F741 /* Build configuration list for PBXNativeTarget "HW1" */ = {
+		43F5E5662E7D0F0500C7F741 /* Build configuration list for PBXNativeTarget "MyChess" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				43F5E5672E7D0F0500C7F741 /* Debug */,

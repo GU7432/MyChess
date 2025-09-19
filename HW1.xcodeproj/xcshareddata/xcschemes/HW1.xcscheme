@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "43F5E55A2E7D0F0400C7F741"
-               BuildableName = "HW1.app"
-               BlueprintName = "HW1"
+               BuildableName = "MyChess.app"
+               BlueprintName = "MyChess"
                ReferencedContainer = "container:HW1.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -45,8 +45,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "43F5E55A2E7D0F0400C7F741"
-            BuildableName = "HW1.app"
-            BlueprintName = "HW1"
+            BuildableName = "MyChess.app"
+            BlueprintName = "MyChess"
             ReferencedContainer = "container:HW1.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,8 +62,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "43F5E55A2E7D0F0400C7F741"
-            BuildableName = "HW1.app"
-            BlueprintName = "HW1"
+            BuildableName = "MyChess.app"
+            BlueprintName = "MyChess"
             ReferencedContainer = "container:HW1.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
