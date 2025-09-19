@@ -1438,6 +1438,9 @@ struct ChessView: View {
         game.movePiece(from: chosen.from, to: chosen.to)
         impact()
         // movePiece 已經會播放 move/capture 音效
+
+        // AI 完成一步後，直接補觸發一次勝利特效，避免 onChange 時機漏掉 Confetti
+        triggerWinEffectsIfNeeded()
     }
 }
 
