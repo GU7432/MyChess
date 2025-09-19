@@ -12,13 +12,15 @@ struct SoundFX {
     private static let captureID: SystemSoundID = 1057 // Tweet
     private static let checkID: SystemSoundID = 1005   // NewMail
     private static let winID: SystemSoundID = 1001     // ReceivedMessage
-    private static let tapID: SystemSoundID = 1106     // Tock2
+    // 觸控音效已停用，因此不再需要 tapID
 
     static func playMove() { AudioServicesPlaySystemSound(moveID) }
     static func playCapture() { AudioServicesPlaySystemSound(captureID) }
     static func playCheck() { AudioServicesPlaySystemSound(checkID) }
     static func playWin() { AudioServicesPlaySystemSound(winID) }
-    static func playTap() { AudioServicesPlaySystemSound(tapID) }
+    static func playTap() {
+        // 觸控音效已關閉（保留呼叫點，避免大範圍修改）
+    }
 }
 
 // MARK: - UI Theme Helpers
@@ -1192,7 +1194,7 @@ struct ChessView: View {
 
     var boardView: some View {
         GeometryReader { geom in
-            let square = geom.size.width / 8
+            let square: CGFloat = geom.size.width / 8
             VStack(spacing: 0) {
                 ForEach((0...7).reversed(), id: \.self) { rank in
                     HStack(spacing: 0) {
