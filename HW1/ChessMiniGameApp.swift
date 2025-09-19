@@ -1,6 +1,25 @@
 import SwiftUI
 import Combine
 import UIKit
+import AudioToolbox
+
+// MARK: - Sound Effects
+
+struct SoundFX {
+    // 這些是系統音效 ID（非公開 API 文件，但在實機上可用）
+    // 若未來版本變動，可調整為你自己的音檔 + AVAudioPlayer
+    private static let moveID: SystemSoundID = 1104   // Tock
+    private static let captureID: SystemSoundID = 1057 // Tweet
+    private static let checkID: SystemSoundID = 1005   // NewMail
+    private static let winID: SystemSoundID = 1001     // ReceivedMessage
+    private static let tapID: SystemSoundID = 1106     // Tock2
+
+    static func playMove() { AudioServicesPlaySystemSound(moveID) }
+    static func playCapture() { AudioServicesPlaySystemSound(captureID) }
+    static func playCheck() { AudioServicesPlaySystemSound(checkID) }
+    static func playWin() { AudioServicesPlaySystemSound(winID) }
+    static func playTap() { AudioServicesPlaySystemSound(tapID) }
+}
 
 // MARK: - UI Theme Helpers
 
@@ -202,7 +221,8 @@ final class GameState: ObservableObject {
         }
 
         // Handle castling
-        if moving.type == .king && abs(toFile - fromFile) == 2 {
+        let isCastling = (moving.type == .king && abs(toFile - fromFile) == 2)
+        if isCastling {
             if toFile == 6 {
                 let rookFrom = index(7, fromRank)
                 let rookTo = index(5, fromRank)
@@ -214,6 +234,21 @@ final class GameState: ObservableObject {
                 let rookTo = index(3, fromRank)
                 board[rookTo] = board[rookFrom]
                 board[rookFrom] = nil
+            }
+        }
+
+        // Determine capture (based on previous board before moving)
+        var didCapture = false
+        if let (prevBoard, _) = history.last {
+            if let captured = prevBoard[to] {
+                didCapture = true
+                // Captured rook rights
+                if captured.type == .rook {
+                    if toFile == 0 && toRank == 0 { canCastleWhiteQueenSide = false }
+                    if toFile == 7 && toRank == 0 { canCastleWhiteKingSide = false }
+                    if toFile == 0 && toRank == 7 { canCastleBlackQueenSide = false }
+                    if toFile == 7 && toRank == 7 { canCastleBlackKingSide = false }
+                }
             }
         }
 
@@ -232,14 +267,12 @@ final class GameState: ObservableObject {
             if fromFile == 0 && fromRank == 7 { canCastleBlackQueenSide = false }
             if fromFile == 7 && fromRank == 7 { canCastleBlackKingSide = false }
         }
-        // Captured rook rights (based on previous board)
-        if let (prevBoard, _) = history.last {
-            if let captured = prevBoard[to], captured.type == .rook {
-                if toFile == 0 && toRank == 0 { canCastleWhiteQueenSide = false }
-                if toFile == 7 && toRank == 0 { canCastleWhiteKingSide = false }
-                if toFile == 0 && toRank == 7 { canCastleBlackQueenSide = false }
-                if toFile == 7 && toRank == 7 { canCastleBlackKingSide = false }
-            }
+
+        // Play move sound
+        if didCapture {
+            SoundFX.playCapture()
+        } else {
+            SoundFX.playMove()
         }
 
         turn = (turn == .white) ? .black : .white
@@ -804,19 +837,19 @@ struct ChessView: View {
                         Button("玩家執白") {
                             aiEnabled = true
                             aiColor = .black
-                            impact()
+                            impact(); SoundFX.playTap()
                             maybeTriggerAIMoveIfNeeded()
                         }
                         Button("玩家執黑") {
                             aiEnabled = true
                             aiColor = .white
-                            impact()
+                            impact(); SoundFX.playTap()
                             maybeTriggerAIMoveIfNeeded()
                         }
                         Divider()
                         Button("關閉電腦", role: .destructive) {
                             aiEnabled = false
-                            impact()
+                            impact(); SoundFX.playTap()
                         }
                     } label: {
                         Label(aiEnabled ? (aiColor == .white ? "電腦: 白方" : "電腦: 黑方") : "電腦", systemImage: "cpu")
@@ -829,7 +862,7 @@ struct ChessView: View {
                 HStack(spacing: 10) {
                     Button {
                         showThemePicker = true
-                        impact()
+                        impact(); SoundFX.playTap()
                     } label: {
                         Image(systemName: "paintpalette.fill")
                             .foregroundStyle(palette.accent)
@@ -855,6 +888,7 @@ struct ChessView: View {
 
                             Button("關閉") {
                                 showThemePicker = false
+                                SoundFX.playTap()
                             }
                             .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
                         }
@@ -867,7 +901,7 @@ struct ChessView: View {
                     Button {
                         inputMinutes = max(1, Int(clock.totalSeconds / 60))
                         showClockSheet = true
-                        impact()
+                        impact(); SoundFX.playTap()
                     } label: {
                         Label("計時", systemImage: "timer")
                     }
@@ -898,7 +932,7 @@ struct ChessView: View {
                 HStack(spacing: 12) {
                     Button("重置") {
                         newGame()
-                        impact()
+                        impact(); SoundFX.playTap()
                         maybeTriggerAIMoveIfNeeded()
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
@@ -910,19 +944,19 @@ struct ChessView: View {
                         } else {
                             clock.pause()
                         }
-                        impact()
+                        impact(); SoundFX.playTap()
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
 
                     Button("悔棋") {
                         game.undo()
-                        impact()
+                        impact(); SoundFX.playTap()
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
 
                     Button("翻轉") {
                         isFlipped.toggle()
-                        impact()
+                        impact(); SoundFX.playTap()
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
 
@@ -930,7 +964,9 @@ struct ChessView: View {
                         guard clock.flagWinner == nil, game.resignWinner == nil else { return }
                         game.resign(by: game.turn)
                         clock.pause()
-                        impact()
+                        // 直接觸發勝利特效（不要只依賴 statusText）
+                        triggerWinEffectsIfNeeded()
+                        impact(); SoundFX.playTap()
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: .red))
 
@@ -1000,6 +1036,8 @@ struct ChessView: View {
             if game.allLegalMoves(for: newTurn).isEmpty {
                 clock.pause()
             }
+            // 回合切換時判斷是否已經結束（將死），若是則觸發勝利特效
+            triggerWinEffectsIfNeeded()
             // 輪到電腦就思考
             maybeTriggerAIMoveIfNeeded()
         }
@@ -1007,37 +1045,25 @@ struct ChessView: View {
             guard let w = winner else { return }
             let loser: PieceColor = (w == .white) ? .black : .white
             game.statusText = "時間到！" + (loser == .white ? "白方" : "黑方") + "判負，" + (w == .white ? "白方" : "黑方") + "獲勝！"
+            // 旗落當下也直接觸發勝利特效
+            triggerWinEffectsIfNeeded()
         }
         .onChange(of: game.statusText) { _, newText in
+            // 只處理「將軍」提示
             let isCheck = newText.contains("將軍")
             let isGameOver = clock.flagWinner != nil || game.resignWinner != nil || isCheckmateNow()
             if isCheck && !isGameOver {
                 showCheckBanner = true
+                SoundFX.playCheck()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
                     withAnimation(.easeOut(duration: 0.5)) {
                         showCheckBanner = false
                     }
                 }
             }
-
-            if let winner = currentWinner(), lastShownWinFor != winner {
-                winBannerMessage = (winner == .white) ? "白方獲勝" : "黑方獲勝"
-                lastShownWinFor = winner
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-                    showWinBanner = true
-                    showConfetti = true
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    withAnimation(.easeOut(duration: 0.5)) {
-                        showWinBanner = false
-                    }
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    withAnimation(.easeOut(duration: 0.4)) {
-                        showConfetti = false
-                    }
-                }
+            // 若文字包含「獲勝」，補一次觸發勝利特效，避免漏掉 Confetti
+            if newText.contains("獲勝") {
+                triggerWinEffectsIfNeeded()
             }
         }
         .onAppear {
@@ -1045,6 +1071,29 @@ struct ChessView: View {
         }
         .sheet(isPresented: $showClockSheet) {
             clockSheet
+        }
+    }
+
+    // 獨立觸發勝利特效，避免依賴 statusText 的變化時機
+    func triggerWinEffectsIfNeeded() {
+        guard let winner = currentWinner(), lastShownWinFor != winner else { return }
+        winBannerMessage = (winner == .white) ? "白方獲勝" : "黑方獲勝"
+        lastShownWinFor = winner
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        SoundFX.playWin()
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+            showWinBanner = true
+            showConfetti = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            withAnimation(.easeOut(duration: 0.5)) {
+                showWinBanner = false
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation(.easeOut(duration: 0.4)) {
+                showConfetti = false
+            }
         }
     }
 
@@ -1097,7 +1146,7 @@ struct ChessView: View {
                     .font(.headline)
                 Button("新局") {
                     newGame()
-                    impact()
+                    impact(); SoundFX.playTap()
                     maybeTriggerAIMoveIfNeeded()
                 }
                 .buttonStyle(SecondaryButtonStyle(tint: palette.accent))
@@ -1247,7 +1296,7 @@ struct ChessView: View {
                                 if aiEnabled && game.turn == aiColor { return }
                                 guard clock.flagWinner == nil, game.resignWinner == nil else { return }
                                 game.selectSquare(idx)
-                                impact()
+                                impact(); SoundFX.playTap()
                             }
                         }
                     }
@@ -1296,7 +1345,7 @@ struct ChessView: View {
                         clock.setTotal(minutes: inputMinutes)
                         game.reset()
                         showClockSheet = false
-                        impact()
+                        impact(); SoundFX.playTap()
                         maybeTriggerAIMoveIfNeeded()
                     }
                     Button(clock.runningColor == nil ? "開始" : "暫停") {
@@ -1307,14 +1356,14 @@ struct ChessView: View {
                             clock.pause()
                         }
                         showClockSheet = false
-                        impact()
+                        impact(); SoundFX.playTap()
                     }
                 }
             }
             .navigationTitle("計時設定")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("關閉") { showClockSheet = false }
+                    Button("關閉") { showClockSheet = false; SoundFX.playTap() }
                 }
             }
         }
@@ -1388,6 +1437,7 @@ struct ChessView: View {
 
         game.movePiece(from: chosen.from, to: chosen.to)
         impact()
+        // movePiece 已經會播放 move/capture 音效
     }
 }
 
